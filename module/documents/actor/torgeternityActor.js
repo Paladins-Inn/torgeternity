@@ -22,7 +22,9 @@ export default class TorgeternityActor extends Actor {
       this.system.fatigue = 2 + (this.wornArmor?.system?.fatigue ?? 0);
       this.system.maxDex = this.wornArmor?.system?.maxDex ?? 100;
       this.system.minStr = this.wornArmor?.system?.minStrength ?? 0;
-      this.createMalusArmor();
+      if (game.user.hasRole(4)) {
+        this.createMalusArmor();
+      }
     }
   }
 
@@ -220,7 +222,9 @@ export default class TorgeternityActor extends Actor {
   get wornArmor() {
     return this.itemTypes.armor.find((a) => a.system.equipped) ?? null;
   }
-
+  get wornShield() {
+    return this.itemTypes.shield.find((a) => a.system.equipped) ?? null;
+  }
   /**
    * @returns {object} the Hand of the actor
    */
@@ -283,60 +287,64 @@ export default class TorgeternityActor extends Actor {
   }
 
   async createMalusArmor() {
-    if (this.isOwner) {
-      // Start Armor / debut gestion armure
-      const currentStr = this?.overrides?.system?.attributes?.strength ?? this.system.attributes.strength;
-      let armorMalus = {
-        name: 'MalusArmor',
-        icon: 'icons/equipment/shield/heater-crystal-blue.webp',
-        origin: this?.wornArmor?.uuid,
-        changes: [],
-        disabled: false,
-        description: 'Armor encumbrance',
-        visible: false,
-      };
-      if (this.system.maxDex !== 100) {
-        armorMalus.changes.push({
-          key: 'system.attributes.dexterity',
-          value: this.system.maxDex.toString(),
-          priority: 1,
-          mode: 3,
-        });
-      }
-      if (this.system.minStr !== 0 && (currentStr < this.system.minStr)) {
-        armorMalus.changes.push({
-          key: 'system.attributes.dexterity',
-          value: (currentStr - this.system.minStr).toString(),
-          priority: 20,
-          mode: 2,
-        });
-      }
+    console.log(game.user.hasRole(4));
+    console.log(this);
+    // Start Armor / debut gestion armure
+    const currentStr = this?.overrides?.system?.attributes?.strength ?? this.system.attributes.strength;
+    const armorMalus = {
+      name: 'MalusArmor',
+      icon: 'icons/equipment/shield/heater-crystal-blue.webp',
+      // origin: this?.wornArmor?.uuid,
+      changes: [],
+      disabled: false,
+      description: 'Armor encumbrance',
+    };
+    if (this.system.maxDex !== 100) {
+      armorMalus.changes.push({
+        key: 'system.attributes.dexterity',
+        value: this.system.maxDex.toString(),
+        priority: 1,
+        mode: 3,
+      });
+    }
+    if (currentStr < this.system.minStr) {
+      armorMalus.changes.push({
+        key: 'system.attributes.dexterity',
+        value: (currentStr - this.system.minStr).toString(),
+        priority: 20,
+        mode: 2,
+      });
+    }
 
-      let currentMalus = await this.effects.find((ef) => ef.name === 'MalusArmor');
+    const currentMalus = await this.effects.find((ef) => ef.name === 'MalusArmor');
 
-      if (currentMalus && armorMalus.changes.length) {
-        const activeLimit = await currentMalus.changes.find((c) => c.mode === 3)?.value;
-        const wantedLimit = await armorMalus.changes.find((c)=> c.mode === 3)?.value;
-        const activeDebuff = await currentMalus.changes.find((c) => c.mode === 2)?.value;
-        const wantedDebuff = await armorMalus.changes.find((c) => c.mode === 2)?.value;
-        if (activeLimit !== wantedLimit || activeDebuff !== wantedDebuff) {
-          console.log('update?');
-          try {
-            await currentMalus.delete();
-          } catch (e) {}
-        }
-      } else if (currentMalus && !armorMalus.changes.length) {
-        console.log('delete?');
+    if (currentMalus && armorMalus.changes.length) {
+      const activeLimit = await currentMalus.changes.find((c) => c.mode === 3)?.value;
+      const wantedLimit = await armorMalus.changes.find((c)=> c.mode === 3)?.value;
+      const activeDebuff = await currentMalus.changes.find((c) => c.mode === 2)?.value;
+      const wantedDebuff = await armorMalus.changes.find((c) => c.mode === 2)?.value;
+      console.log(activeDebuff);
+      console.log(wantedDebuff);
+      console.log(activeLimit !== wantedLimit);
+      console.log(activeDebuff !== wantedDebuff);
+
+      if (!(activeLimit === wantedLimit && activeDebuff === wantedDebuff)) {
+        console.log('update?');
         try {
           await currentMalus.delete();
         } catch (e) {}
-      } else if (!currentMalus && armorMalus.changes.length) {
-        console.log('create?');
-        try {
-          await fromUuidSync(this.uuid).createEmbeddedDocuments('ActiveEffect', [armorMalus]);
-        } catch (e) {}
       }
-      // End for Armor / fin gestion armure
+    } else if (currentMalus && !armorMalus.changes.length) {
+      console.log('delete?');
+      try {
+        await currentMalus.delete();
+      } catch (e) {}
+    } else if (!currentMalus && armorMalus.changes.length) {
+      console.log('create?');
+      try {
+        await fromUuidSync(this.uuid).createEmbeddedDocuments('ActiveEffect', [armorMalus]);
+      } catch (e) {}
     }
+    // End for Armor / fin gestion armure
   }
 }
