@@ -31,6 +31,7 @@ export class ThreatData extends CommonActorData {
           required: true,
           blank: false,
         }),
+        hands: new fields.NumberField({ initial: 2, integer: true, nullable: false }),
       }),
     };
   }

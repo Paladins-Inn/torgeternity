@@ -29,6 +29,7 @@ export class StormKnightData extends CommonActorData {
           choices: Object.keys(torgeternity.sizes),
           required: true,
         }),
+        hands: new fields.NumberField({ initial: 2, integer: true, nullable: false }),
       }),
       xp: new fields.SchemaField({
         earned: new fields.NumberField({ initial: 0, integer: true, nullable: false }),

@@ -953,45 +953,36 @@ Hooks.on('renderActorSheet', (app, html, data) => {
 });
 
 Hooks.on('createActiveEffect', async (...args) => {
-  console.log(args[0]);
-  if (args[0].parent.isOwner && args[0].name !== 'MalusArmor') {
-    // debut gestion armure
-    let currentMalus = args[0].parent.effects.find((ef) => ef.name === 'MalusArmor');
-
+  if (!['MalusArmor'].includes(args[0].name) && args[0].parent.isOwner) {
+    const currentMalus = args[0].parent.effects.find((ef) => ef.name === 'MalusArmor');
     if (currentMalus) {
       try {
         await currentMalus.delete();
       } catch (e) {}
     }
-  };
+  }
 });
 
 Hooks.on('updateActiveEffect', async (...args) => {
-  console.log(args[0]);
-  if (args[0].parent.isOwner && args[0].name !== 'MalusArmor') {
-    // debut gestion armure
-    let currentMalus = args[0].parent.effects.find((ef) => ef.name === 'MalusArmor');
-
+  if (!['MalusArmor'].includes(args[0].name) && args[0].parent.isOwner) {
+    const currentMalus = args[0].parent.effects.find((ef) => ef.name === 'MalusArmor');
     if (currentMalus) {
       try {
         await currentMalus.delete();
       } catch (e) {}
     }
-  };
+  }
 });
 
 Hooks.on('deleteActiveEffect', async (...args) => {
-  console.log(args[0]);
-  if (args[0].parent.isOwner && args[0].name !== 'MalusArmor') {
-    // debut gestion armure
-    let currentMalus = args[0].parent.effects.find((ef) => ef.name === 'MalusArmor');
-
+  if (!['MalusArmor'].includes(args[0].name) && args[0].parent.isOwner) {
+    const currentMalus = args[0].parent.effects.find((ef) => ef.name === 'MalusArmor');
     if (currentMalus) {
       try {
         await currentMalus.delete();
       } catch (e) {}
     }
-  };
+  }
 });
 
 Hooks.on('updateActor', (actor, change, options, userId) => {

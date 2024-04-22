@@ -1183,20 +1183,26 @@ export default class TorgeternityActorSheet extends ActorSheet {
   _onItemEquip(event) {
     const itemID = event.currentTarget.closest('.item').getAttribute('data-item-id');
     const item = this.actor.items.get(itemID);
-    const doCheckOtherItems = TorgeternityItem.toggleEquipState(item, this.actor);
-
-    // for armor and shield, ensure there's only one equipped
-    if (doCheckOtherItems && item.system && item.system.hasOwnProperty('equipped')) {
-      const actor = this.actor;
-      actor.items.forEach(function (otherItem) {
-        if (
-          otherItem._id !== item._id &&
-          otherItem.system.equipped &&
-          otherItem.type === item.type
-        ) {
-          TorgeternityItem.toggleEquipState(otherItem, actor);
+    const handUsed = this.actor.itemTypes.shield.filter((i)=> i?.system?.equipped).length + this.actor.itemTypes.meleeweapon.filter((i)=> i?.system?.equipped).length + this.actor.itemTypes.firearm.filter((i)=> i?.system?.equipped).length + this.actor.itemTypes.missileweapon.filter((i)=> i?.system?.equipped).length + this.actor.itemTypes.heavyweapon.filter((i)=> i?.system?.equipped).length;
+    if (handUsed >= this.actor.system.details.hands && ['meleeweapon', 'missileweapon', 'firearm', 'heavyweapon', 'shield'].includes(item.type) && !item.system.equipped) {
+      ui.notifications.warn('No hands available !!');
+    } else {
+      const doCheckOtherItems = TorgeternityItem.toggleEquipState(item, this.actor);
+      // for armor and shield, ensure there's only one equipped
+      if(['armor', 'shield'].includes(item.type)) {
+        if (doCheckOtherItems && item.system && item.system.hasOwnProperty('equipped')) {
+          const actor = this.actor;
+          actor.items.forEach(function (otherItem) {
+            if (
+              otherItem._id !== item._id &&
+              otherItem.system.equipped &&
+              otherItem.type === item.type
+            ) {
+              TorgeternityItem.toggleEquipState(otherItem, actor);
+            }
+          });
         }
-      });
+      }
     }
   }
 }

@@ -22,6 +22,7 @@ export default class TorgeternityActor extends Actor {
       this.system.fatigue = 2 + (this.wornArmor?.system?.fatigue ?? 0);
       this.system.maxDex = this.wornArmor?.system?.maxDex ?? 100;
       this.system.minStr = this.wornArmor?.system?.minStrength ?? 0;
+      this.system.minStrBis = this.wornShield?.system?.minStrength ?? 0;
       if (game.user.hasRole(4)) {
         this.createMalusArmor();
       }
@@ -48,9 +49,12 @@ export default class TorgeternityActor extends Actor {
       const dodgeDefenseSkill = skills.dodge.value || attributes.dexterity;
       this.system.dodgeDefense = dodgeDefenseSkill + dodgeDefenseMod;
 
+      // compter ici les armes de melee equippees
+      const meleeUsed = this.items.filter(i=>i.type === 'meleeweapon').filter((i) => i?.system?.equipped).length;
+      // Ajoute 2 en def si 2 armes de melee equipées 
       const meleeWeaponsDefenseMod = this.system.meleeWeaponsDefenseMod || 0;
       const meleeWeaponsDefenseSkill = skills.meleeWeapons.value || attributes.dexterity;
-      this.system.meleeWeaponsDefense = meleeWeaponsDefenseSkill + meleeWeaponsDefenseMod;
+      this.system.meleeWeaponsDefense = meleeWeaponsDefenseSkill + meleeWeaponsDefenseMod + (meleeUsed >= 2 ? 2 : 0);
 
       const unarmedCombatDefenseMod = this.system.unarmedCombatDefenseMod || 0;
       const unarmedCombatDefenseSkill = skills.unarmedCombat.value || attributes.dexterity;
@@ -287,8 +291,6 @@ export default class TorgeternityActor extends Actor {
   }
 
   async createMalusArmor() {
-    console.log(game.user.hasRole(4));
-    console.log(this);
     // Start Armor / debut gestion armure
     const currentStr = this?.overrides?.system?.attributes?.strength ?? this.system.attributes.strength;
     const armorMalus = {
@@ -297,7 +299,7 @@ export default class TorgeternityActor extends Actor {
       // origin: this?.wornArmor?.uuid,
       changes: [],
       disabled: false,
-      description: 'Armor encumbrance',
+      description: 'Armor and/or Shield encumbrance',
     };
     if (this.system.maxDex !== 100) {
       armorMalus.changes.push({
@@ -307,10 +309,11 @@ export default class TorgeternityActor extends Actor {
         mode: 3,
       });
     }
-    if (currentStr < this.system.minStr) {
+    const dexReduction = Math.min(currentStr - this.system.minStr, 0) + Math.min(currentStr - this.system.minStrBis, 0);
+    if (dexReduction < 0) {
       armorMalus.changes.push({
         key: 'system.attributes.dexterity',
-        value: (currentStr - this.system.minStr).toString(),
+        value: dexReduction.toString(),
         priority: 20,
         mode: 2,
       });
@@ -320,13 +323,9 @@ export default class TorgeternityActor extends Actor {
 
     if (currentMalus && armorMalus.changes.length) {
       const activeLimit = await currentMalus.changes.find((c) => c.mode === 3)?.value;
-      const wantedLimit = await armorMalus.changes.find((c)=> c.mode === 3)?.value;
+      const wantedLimit = await armorMalus.changes.find((c) => c.mode === 3)?.value;
       const activeDebuff = await currentMalus.changes.find((c) => c.mode === 2)?.value;
       const wantedDebuff = await armorMalus.changes.find((c) => c.mode === 2)?.value;
-      console.log(activeDebuff);
-      console.log(wantedDebuff);
-      console.log(activeLimit !== wantedLimit);
-      console.log(activeDebuff !== wantedDebuff);
 
       if (!(activeLimit === wantedLimit && activeDebuff === wantedDebuff)) {
         console.log('update?');
