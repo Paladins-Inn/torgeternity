@@ -5,7 +5,7 @@ export default class TorgeternityActor extends Actor {
   /**
    * @inheritdoc
    */
-  prepareBaseData() {
+  async prepareBaseData() {
     // Here Effects are not yet applied
     // Set armor and shield toggle states
     if (this.type === 'stormknight') {
@@ -24,7 +24,9 @@ export default class TorgeternityActor extends Actor {
       this.system.minStr = this.wornArmor?.system?.minStrength ?? 0;
       this.system.minStrBis = this.wornShield?.system?.minStrength ?? 0;
       if (game.user.hasRole(4)) {
-        this.createMalusArmor();
+        setTimeout(() => {
+          this.createMalusArmor();
+        }, 1500);
       }
     }
   }
@@ -50,11 +52,14 @@ export default class TorgeternityActor extends Actor {
       this.system.dodgeDefense = dodgeDefenseSkill + dodgeDefenseMod;
 
       // compter ici les armes de melee equippees
-      const meleeUsed = this.items.filter(i=>i.type === 'meleeweapon').filter((i) => i?.system?.equipped).length;
-      // Ajoute 2 en def si 2 armes de melee equipées 
+      const meleeUsed = this.items
+        .filter((i) => i.type === 'meleeweapon')
+        .filter((i) => i?.system?.equipped).length;
+      // Ajoute 2 en def si 2 armes de melee equipées
       const meleeWeaponsDefenseMod = this.system.meleeWeaponsDefenseMod || 0;
       const meleeWeaponsDefenseSkill = skills.meleeWeapons.value || attributes.dexterity;
-      this.system.meleeWeaponsDefense = meleeWeaponsDefenseSkill + meleeWeaponsDefenseMod + (meleeUsed >= 2 ? 2 : 0);
+      this.system.meleeWeaponsDefense =
+        meleeWeaponsDefenseSkill + meleeWeaponsDefenseMod + (meleeUsed >= 2 ? 2 : 0);
 
       const unarmedCombatDefenseMod = this.system.unarmedCombatDefenseMod || 0;
       const unarmedCombatDefenseSkill = skills.unarmedCombat.value || attributes.dexterity;
@@ -292,7 +297,8 @@ export default class TorgeternityActor extends Actor {
 
   async createMalusArmor() {
     // Start Armor / debut gestion armure
-    const currentStr = this?.overrides?.system?.attributes?.strength ?? this.system.attributes.strength;
+    const currentStr =
+      this?.overrides?.system?.attributes?.strength ?? this.system.attributes.strength;
     const armorMalus = {
       name: 'MalusArmor',
       icon: 'icons/equipment/shield/heater-crystal-blue.webp',
@@ -309,7 +315,9 @@ export default class TorgeternityActor extends Actor {
         mode: 3,
       });
     }
-    const dexReduction = Math.min(currentStr - this.system.minStr, 0) + Math.min(currentStr - this.system.minStrBis, 0);
+    const dexReduction =
+      Math.min(currentStr - this.system.minStr, 0) +
+      Math.min(currentStr - this.system.minStrBis, 0);
     if (dexReduction < 0) {
       armorMalus.changes.push({
         key: 'system.attributes.dexterity',
@@ -328,22 +336,20 @@ export default class TorgeternityActor extends Actor {
       const wantedDebuff = await armorMalus.changes.find((c) => c.mode === 2)?.value;
 
       if (!(activeLimit === wantedLimit && activeDebuff === wantedDebuff)) {
-        console.log('update?');
         try {
           await currentMalus.delete();
         } catch (e) {}
       }
     } else if (currentMalus && !armorMalus.changes.length) {
-      console.log('delete?');
       try {
         await currentMalus.delete();
       } catch (e) {}
     } else if (!currentMalus && armorMalus.changes.length) {
-      console.log('create?');
       try {
         await fromUuidSync(this.uuid).createEmbeddedDocuments('ActiveEffect', [armorMalus]);
       } catch (e) {}
     }
+
     // End for Armor / fin gestion armure
   }
 }
