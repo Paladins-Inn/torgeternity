@@ -301,7 +301,7 @@ export default class TorgeternityActor extends Actor {
       this?.overrides?.system?.attributes?.strength ?? this.system.attributes.strength;
     const armorMalus = {
       name: 'MalusArmor',
-      icon: 'icons/equipment/shield/heater-crystal-blue.webp',
+      icon: 'icons/svg/downgrade.svg',
       // origin: this?.wornArmor?.uuid,
       changes: [],
       disabled: false,
