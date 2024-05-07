@@ -952,6 +952,49 @@ Hooks.on('renderActorSheet', (app, html, data) => {
   alphabSort(html, data);
 });
 
+Hooks.on('createActiveEffect', async (...args) => {
+  if (!['MalusArmor'].includes(args[0].name) && args[0].parent.isOwner) {
+    if (
+      args[0].changes.filter((k) => k.key.includes('strength')).length ||
+      args[0].changes.filter((k) => k.key.includes('dexterity')).length
+    ) {
+      const currentMalus = args[0].parent.effects.find((ef) => ef.name === 'MalusArmor');
+      if (currentMalus) {
+        try {
+          await currentMalus.delete();
+        } catch (e) {}
+      }
+    }
+  }
+});
+
+/*Hooks.on('updateActiveEffect', async (...args) => {
+  if (!['MalusArmor'].includes(args[0].name) && args[0].parent.isOwner) {
+    const currentMalus = args[0].parent.effects.find((ef) => ef.name === 'MalusArmor');
+    if (currentMalus) {
+      try {
+        await currentMalus.delete();
+      } catch (e) {}
+    }
+  }
+});*/
+
+Hooks.on('deleteActiveEffect', async (...args) => {
+  if (!['MalusArmor'].includes(args[0].name) && args[0].parent.isOwner) {
+    if (
+      args[0].changes.filter((k) => k.key.includes('strength')).length ||
+      args[0].changes.filter((k) => k.key.includes('dexterity')).length
+    ) {
+      const currentMalus = args[0].parent.effects.find((ef) => ef.name === 'MalusArmor');
+      if (currentMalus) {
+        try {
+          await currentMalus.delete();
+        } catch (e) {}
+      }
+    }
+  }
+});
+
 Hooks.on('updateActor', (actor, change, options, userId) => {
   // updating playerList with users character up-to-date data
   ui.players.render(true);
