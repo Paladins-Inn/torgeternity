@@ -311,7 +311,7 @@ export default class TorgeternityActor extends Actor {
       armorMalus.changes.push({
         key: 'system.attributes.dexterity',
         value: this.system.maxDex.toString(),
-        priority: 1,
+        priority: 21,
         mode: 3,
       });
     }
@@ -322,7 +322,7 @@ export default class TorgeternityActor extends Actor {
       armorMalus.changes.push({
         key: 'system.attributes.dexterity',
         value: dexReduction.toString(),
-        priority: 20,
+        priority: 22,
         mode: 2,
       });
     }
