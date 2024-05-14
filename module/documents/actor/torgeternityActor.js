@@ -23,7 +23,7 @@ export default class TorgeternityActor extends Actor {
       this.system.maxDex = this.wornArmor?.system?.maxDex ?? 100;
       this.system.minStr = this.wornArmor?.system?.minStrength ?? 0;
       this.system.minStrBis = this.wornShield?.system?.minStrength ?? 0;
-      if (game.user.isOwner) {
+      if (game.user.hasRole(4)) {
         setTimeout(() => {
           this.createMalusArmor();
         }, 1500);
